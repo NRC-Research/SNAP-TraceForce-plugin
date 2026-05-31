@@ -1,0 +1,32 @@
+<project name="TraceForce" default="distribution" basedir=".">
+    <property name="snap" value="${user.home}/run-snap500"/>
+    <property name="builddir" value="build" />
+
+    <path id="snap.classpath"> 
+        <pathelement location="${builddir}" />
+        <pathelement location="${snap}/lib/job_stream.jar" />
+        <pathelement location="${snap}/lib/cafean.jar" />
+    </path>
+    
+    <target name="compile">
+        <mkdir dir="${builddir}" />
+        <copy todir="${builddir}">
+            <fileset dir="src" includes="**/*.xml,**/*.png"/>
+        </copy>
+        <javac destdir="${builddir}" optimize="no" debug="yes" includeantruntime="false" release="11">
+            <src path="src"/>
+            <classpath refid="snap.classpath"/>
+        </javac>
+    </target>
+
+    <target name="distribution" depends="compile">
+        <jar compress="yes" jarfile="trace-force.jar" manifest="META-INF/MANIFEST.MF">
+            <fileset dir="${builddir}"/>
+        </jar>
+    </target>
+    
+    <target name="clean">
+        <delete dir="${builddir}" />
+        <delete file="trace-force.jar" quiet="true" />
+    </target>
+</project>
