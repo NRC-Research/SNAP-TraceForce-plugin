@@ -28,6 +28,10 @@ All tasks for integrating the Piping Force step and removing the JEdit dependenc
    - Created a clean staging archive `trace-force-plugin-v1.0.0.zip` containing the compiled JAR and python packages.
    - Created a standalone GitHub release `trace-force-v1.0.0` at [github.com/NRC-Research/SNAP-Distribution/releases/tag/trace-force-v1.0.0](https://github.com/NRC-Research/SNAP-Distribution/releases/tag/trace-force-v1.0.0) with the zip asset attached.
 
+6. **Source Repository & Collaborators**:
+   - Initialized and pushed this codebase to the private GitHub repository: [SNAP-TraceForce-plugin](https://github.com/NRC-Research/SNAP-TraceForce-plugin).
+   - Added Bill Dunsford (`WDunsford`) as a read-only collaborator.
+
 ---
 
 ## 2. File Inventory
