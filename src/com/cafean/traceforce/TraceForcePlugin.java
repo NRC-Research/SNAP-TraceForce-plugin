@@ -123,7 +123,8 @@ public class TraceForcePlugin extends MEFeaturePlugin {
                                 java.io.File scriptFile = new java.io.File(pythonDir, "trace_force/generate_segments.py");
 
                                 java.util.List<String> command = new java.util.ArrayList<>();
-                                command.add("python3");
+                                String pythonCmd = System.getProperty("os.name").toLowerCase().contains("win") ? "python" : "python3";
+                                command.add(pythonCmd);
                                 command.add(scriptFile.getAbsolutePath());
                                 command.add("-p");
                                 command.add(String.valueOf(port));

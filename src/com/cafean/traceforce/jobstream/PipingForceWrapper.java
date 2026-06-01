@@ -46,7 +46,8 @@ public class PipingForceWrapper extends WrapperModule {
 
         // Launch Python process using ProcessBuilder to configure PYTHONPATH
         java.util.List<String> command = new java.util.ArrayList<>();
-        command.add("python3");
+        String pythonCmd = System.getProperty("os.name").toLowerCase().contains("win") ? "python" : "python3";
+        command.add(pythonCmd);
         command.add("-m");
         command.add("trace_force");
         command.add("-i");
