@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <filetypes>
-    <filetype name="TH" source="Generic" type="Ascii">
-        <category>AptPlot</category>
+    <filetype name="TH" source="Generic" type="ASCII">
+        <category>text</category>
         <description>Time History dataset file for forces.</description>
     </filetype>
-    <filetype name="YAML" source="Generic" type="Ascii">
+    <filetype name="YAML" source="Generic" type="ASCII">
         <category>text</category>
         <description>YAML Configuration format file.</description>
     </filetype>

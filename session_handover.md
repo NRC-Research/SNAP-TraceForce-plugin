@@ -1,54 +1,49 @@
-# Session Handover: SNAP TRACE Dynamic Force Plugin
+# Session Handover: SNAP TRACE Dynamic Force Plugin (Status: Completed)
 
-This file provides full context for the next AI session. It outlines the project state, codebase, and next steps for developing the **SNAP Piping Force Plugin**.
-
----
-
-## 1. Project Overview & Objective
-We are developing a **SNAP Job Stream Plugin** that allows nuclear analysts to run dynamic piping force post-processing directly from the SNAP graphical environment.
-- **Physics Solver**: Done. The Python package `trace_force` computes fluid-induced dynamic forces using the **Watkins Pressure-Shear Formulation** over 1D TRACE components and cells.
-- **Workflow Goal**: 
-  1. Define force segments graphically or via a macro.
-  2. Run a TRACE model.
-  3. Run the **Piping Force** job step in the Job Stream to post-process the `.xtv` file and output `.th` plot files automatically.
+All tasks for integrating the Piping Force step and removing the JEdit dependency have been successfully completed, verified, and published.
 
 ---
 
-## 2. Current Codebase Status
-The plugin project directory has been initialized at: `/Users/cgg-mac/SNAP-TraceForce-plugin/`
+## 1. Completed Features & Achievements
 
-### File Inventory:
-- **`build.xml`**: Apache Ant build script. Points to the SNAP installation `/Users/cgg-mac/run-snap500`.
-- **`META-INF/MANIFEST.MF`**: Defines plugin entries for SNAP's classloader.
+1. **JEdit-Free YAML Editor**:
+   - Created [YamlEditorDialog.java](file:///Users/cgg-mac/SNAP-TraceForce-plugin/src/com/cafean/traceforce/jobstream/YamlEditorDialog.java) using Swing and RSyntaxTextArea.
+   - Updated [PipingForceStepBeanInfo.java](file:///Users/cgg-mac/SNAP-TraceForce-plugin/src/com/cafean/traceforce/jobstream/PipingForceStepBeanInfo.java) to instantiate this dialog instead of calling `JEditHandler.openWithJedit(file)`, and renamed the button to `"Edit YAML..."`.
+   - Supports editing in place or opening in the system's default editor (e.g. VS Code, TextEdit).
+
+2. **Step Icon**:
+   - Created a transparent, light-themed engineering icon [force16.png](file:///Users/cgg-mac/SNAP-TraceForce-plugin/src/com/cafean/traceforce/images/force16.png).
+   - Registered the icon in `PipingForceStepBeanInfo.java` (using `getIcon(...)`) and mapped the category path in `PipingForceStep.java`.
+
+3. **Output time-history (.th) File Viewing**:
+   - Updated [FileTypes.xml](file:///Users/cgg-mac/SNAP-TraceForce-plugin/src/com/cafean/traceforce/jobstream/FileTypes.xml) to map `forces.th` (the `TH` type) under the `text` category and set it as `type="ASCII"`.
+   - Re-runs of the step now register the output `.th` file under the `"Text Files"` section in Job Status for easy viewing using the built-in ASCII text viewer.
+
+4. **Dynamic Path Resolution & Portability**:
+   - Removed all hardcoded `/Users/cgg-mac/run-snap500/` paths.
+   - Created a static helper `getPythonDir()` inside [TraceForcePlugin.java](file:///Users/cgg-mac/SNAP-TraceForce-plugin/src/com/cafean/traceforce/TraceForcePlugin.java), `PipingForceStepBeanInfo.java`, and `PipingForceWrapper.java`.
+   - It dynamically resolves the SNAP `python/` directory relative to the plugin's JAR classpath location, falling back to `CAFEAN_HOME` properties, making the plugin completely portable.
+
+5. **Standalone GitHub Release**:
+   - Created a clean staging archive `trace-force-plugin-v1.0.0.zip` containing the compiled JAR and python packages.
+   - Created a standalone GitHub release `trace-force-v1.0.0` at [github.com/NRC-Research/SNAP-Distribution/releases/tag/trace-force-v1.0.0](https://github.com/NRC-Research/SNAP-Distribution/releases/tag/trace-force-v1.0.0) with the zip asset attached.
+
+---
+
+## 2. File Inventory
+- **`build.xml`**: Apache Ant build script (compiles Java, packages resources).
 - **`src/com/cafean/traceforce/`**:
-  - `TraceForcePluginData.java` & `TraceForcePlugin.java`: Registration and life-cycle classes.
-  - `jobstream/TraceForceDescList.java`: Lists the new `PipingForce` job-stream step.
-  - `jobstream/PipingForceStep.java`: Job stream step UI, inputs (XTV, YAML), and outputs (TH, screen).
-  - `jobstream/PipingForceWrapper.java`: Server-side wrapper executing:
-    `python3 -m trace_force -i run.xtv -c segments.yaml -o forces.th`
-  - `jobstream/FileTypes.xml`: Defines output plot and input config formats.
-- **`python/trace_force/`**: Fully copied Python package containing the solver and CLI entry points.
+  - `TraceForcePlugin.java`: Dynamically registers theTools Menu item.
+  - `jobstream/YamlEditorDialog.java`: Swing/RSyntaxTextArea editor dialog.
+  - `jobstream/PipingForceStepBeanInfo.java`: Configures step property sheet.
+  - `jobstream/PipingForceWrapper.java`: Background execution wrapper for job status.
+  - `jobstream/FileTypes.xml`: File type mapping declarations.
+- **`python/trace_force/`**: Core python package containing the solver and generation logic.
+- **`src/com/cafean/traceforce/images/force16.png`**: Step icon.
 
 ---
 
-## 3. Environment Context
-- **Active Workspace**: `/Users/cgg-mac/SNAP-TraceForce-plugin` (to be set in the next session)
-- **SNAP Installation Path**: `/Users/cgg-mac/run-snap500`
-- **Headless SNAP JVM**: Active on port `64443` (for model queries / Py4J commands).
-
----
-
-## 4. Next Steps / Action Items for the New Session
-1. **Compile the Java Plugin**:
-   - Run `ant` in `/Users/cgg-mac/SNAP-TraceForce-plugin` to build `trace-force.jar`.
-   - Copy `trace-force.jar` to `/Users/cgg-mac/run-snap500/plugins/`.
-2. **Launch SNAP & Verify**:
-   - Verify that the `Piping Force` step appears in the Job Stream palette.
-   - Connect it to a TRACE step's output.
-3. **Develop the Auto-Geometry Script**:
-   - Create a Python script/macro `generate_segments.py` using the Py4J API to:
-     - Read selected pipe components in the active SNAP editor.
-     - Calculate unit vectors $[e_x, e_y, e_z]$ and cell/junction mappings.
-     - Automatically write `segments.yaml`.
-4. **End-to-End Test**:
-   - Run a validation case in the SNAP Job Stream and verify that the `.th` file is correctly produced and plotted.
+## 3. How to Deploy / Distribute
+To install or distribute this plugin:
+1. Extract `trace-force-plugin-v1.0.0.zip` into the main SNAP directory (e.g. `/Users/cgg-mac/run-snap500/`).
+2. Restart SNAP and the Calculation Server.

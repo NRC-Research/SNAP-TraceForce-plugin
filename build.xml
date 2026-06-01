@@ -4,8 +4,8 @@
 
     <path id="snap.classpath"> 
         <pathelement location="${builddir}" />
-        <pathelement location="${snap}/lib/job_stream.jar" />
-        <pathelement location="${snap}/lib/cafean.jar" />
+        <fileset dir="${snap}/lib" includes="*.jar" />
+        <fileset dir="${snap}/plugins" includes="*.jar" />
     </path>
     
     <target name="compile">
