@@ -1,6 +1,6 @@
 Manifest-Version: 1.0
 MEPluginData-Class: com.cafean.traceforce.TraceForcePluginData
-MEPluginData-Version: 1.0.0
+MEPluginData-Version: 1.0.1
 JobStepList: com.cafean.traceforce.jobstream.TraceForceDescList
 FileTypesList: com/cafean/traceforce/jobstream/FileTypes.xml
 ApplicationGenerator: com.cafean.traceforce.jobstream.PipingForceAppGenerator
