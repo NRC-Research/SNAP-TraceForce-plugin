@@ -2,6 +2,10 @@
 
 This repository contains the source code, metadata, build configurations, and post-processing engines for the **SNAP Dynamic Piping Force Plugin**.
 
+> [!NOTE]
+> **Development Background & Core Engine:**
+> The core force calculation solver, command-line utilities, and validation algorithms are maintained in the standalone repository [trace-pipe-force-tool](https://github.com/NRC-Research/trace-pipe-force-tool.git). This repository focuses on the Java Swing integration and SNAP Job Stream plug-in wrapper. Refer to that repository for the full history and details on the underlying Python solver engine.
+
 ---
 
 ## 1. Mathematical Formulation Reference
