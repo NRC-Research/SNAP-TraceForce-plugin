@@ -60,7 +60,7 @@ public class TraceForcePlugin extends MEFeaturePlugin {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent e) {
                 System.out.println("TraceForcePlugin: Menu item action triggered!");
-                try (java.io.PrintWriter pw = new java.io.PrintWriter(new java.io.FileWriter("/tmp/trace_force_menu.log", true))) {
+                try (java.io.PrintWriter pw = new java.io.PrintWriter(new java.io.FileWriter(getLogFile(), true))) {
                     pw.println("actionPerformed triggered.");
                     pw.flush();
 
@@ -101,7 +101,7 @@ public class TraceForcePlugin extends MEFeaturePlugin {
                         @Override
                         public void run() {
                             py4j.GatewayServer gatewayServer = null;
-                            try (java.io.PrintWriter pwThread = new java.io.PrintWriter(new java.io.FileWriter("/tmp/trace_force_menu.log", true))) {
+                            try (java.io.PrintWriter pwThread = new java.io.PrintWriter(new java.io.FileWriter(TraceForcePlugin.getLogFile(), true))) {
                                 pwThread.println("Background thread started.");
                                 pwThread.flush();
                                 
@@ -172,7 +172,7 @@ public class TraceForcePlugin extends MEFeaturePlugin {
                                     });
                                 }
                             } catch (Exception ex) {
-                                try (java.io.PrintWriter pwErr = new java.io.PrintWriter(new java.io.FileWriter("/tmp/trace_force_menu.log", true))) {
+                                try (java.io.PrintWriter pwErr = new java.io.PrintWriter(new java.io.FileWriter(TraceForcePlugin.getLogFile(), true))) {
                                     pwErr.println("Error in background thread:");
                                     ex.printStackTrace(pwErr);
                                     pwErr.flush();
@@ -199,7 +199,7 @@ public class TraceForcePlugin extends MEFeaturePlugin {
                 } catch (Throwable t) {
                     System.err.println("TraceForcePlugin: Exception in actionPerformed!");
                     t.printStackTrace();
-                    try (java.io.PrintWriter pwErr = new java.io.PrintWriter(new java.io.FileWriter("/tmp/trace_force_menu.log", true))) {
+                    try (java.io.PrintWriter pwErr = new java.io.PrintWriter(new java.io.FileWriter(TraceForcePlugin.getLogFile(), true))) {
                         pwErr.println("Exception in actionPerformed:");
                         t.printStackTrace(pwErr);
                         pwErr.flush();
@@ -224,6 +224,11 @@ public class TraceForcePlugin extends MEFeaturePlugin {
 
     @Override
     public void storeSettings(Configurator config) {}
+
+    private static java.io.File getLogFile() {
+        String tmp = System.getProperty("java.io.tmpdir");
+        return new java.io.File(tmp, "trace_force_menu.log");
+    }
 
     private static java.io.File getPythonDir() {
         try {
