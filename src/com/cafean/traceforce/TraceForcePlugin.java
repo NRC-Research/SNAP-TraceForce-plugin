@@ -213,7 +213,7 @@ public class TraceForcePlugin extends MEFeaturePlugin {
             }
         });
         item.setEnabled(true);
-        com.cafean.client.ui.ApplicationFrame.addMenuItem(item, "TOOLS");
+        menu.add(item);
     }
 
     @Override
