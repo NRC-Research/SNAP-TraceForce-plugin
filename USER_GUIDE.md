@@ -60,7 +60,64 @@ To run the calculation post-processor automatically after TRACE finishes:
 
 ---
 
-## 4. Viewing Results
+## 4. Editing or Writing the YAML File by Hand
+
+While the **Generate Piping Force Segments...** tool automatically creates the YAML file, you can edit it by hand to customize segments, adjust vectors, or define force boundaries.
+
+### A. YAML Schema & Parameters
+
+A complete configuration consists of global `settings` and a list of `segments`.
+
+#### 1. Global Settings (`settings`)
+* **`ambient_pressure_pa`** *(Optional, float, default: `101325.0`)*: The ambient pressure of the environment in Pascals. Used in boundary term pressure calculations.
+* **`units`** *(Optional, string, default: `"METRIC"`)*: The calculation and output units. Must be either `"METRIC"` (forces in Newtons) or `"BRITISH"` (forces in lbf).
+* **`output_format`** *(Optional, string, default: `"TH"`)*: Output time-history format. Must be `"TH"` (AptPlot Time-History format) or `"FRC"` (raw text format).
+
+#### 2. Segment Definition (`segments`)
+Each item in the `segments` list defines a straight piping run for which forces will be summed:
+* **`name`** *(Required, string)*: Unique identifier for the segment (e.g. `"Segment1"`).
+* **`direction_vector`** *(Required, list of 3 floats)*: The unit vector `[X, Y, Z]` specifying the axial direction of the segment. Forces calculated along this segment will be projected onto this direction vector.
+* **`components`** *(Required, list)*: The TRACE piping components that make up the segment.
+  * **`id`** *(Required, integer)*: The TRACE component number (e.g. `10`).
+  * **`type`** *(Required, string)*: The TRACE component type (e.g. `"pipe"` or `"valve"`).
+  * **`cells`** *(Required, list of integers)*: The specific cell numbers within the component that belong to this segment (e.g. `[1, 2, 3, 4]`).
+* **`inlet_junction`** / **`outlet_junction`** *(Optional, object)*: Configures the fluid boundary force terms at the inlet/outlet of the segment:
+  * **`type`** *(Required, string)*: The junction constraint type. Must be:
+    * `"CONTINUED"`: Fluid continues into an adjacent segment. Applies momentum flux boundaries.
+    * `"BOUNDED"`: Fluid hits a dead-end, an elbow/bend, or a closed valve. Applies pressure and momentum boundaries.
+    * `"OPEN"`: Fluid exits to ambient (e.g. pipe break).
+  * **`id`** *(Optional, integer)*: The connected TRACE junction/face number.
+  * **`area`** *(Optional, float)*: Override for the junction flow area (in $m^2$). If omitted, uses the cell face area from the XTV file.
+
+---
+
+### B. YAML Example Configuration
+
+```yaml
+settings:
+  ambient_pressure_pa: 101325.0
+  units: METRIC
+  output_format: TH
+
+segments:
+  - name: HorizontalRun
+    direction_vector: [1.0, 0.0, 0.0]
+    components:
+      - id: 10
+        type: pipe
+        cells: [1, 2, 3, 4]
+    inlet_junction:
+      type: CONTINUED
+      id: 9
+    outlet_junction:
+      type: BOUNDED
+      id: 11
+      area: 0.05
+```
+
+---
+
+## 5. Viewing Results
 
 Once the execution completes, you can review the outputs using the **Job Status Viewer**:
 
