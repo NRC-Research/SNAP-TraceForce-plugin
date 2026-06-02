@@ -54,7 +54,7 @@ python3 python/trace_force.py \
 ### A. Compilation Requirements
 - **Java SDK**: Java 11 or later.
 - **Apache Ant**: Build automation tool.
-- **SNAP Libraries**: `cafean.jar` and `job_stream.jar` located in `/Users/cgg-mac/run-snap500/lib/`.
+- **SNAP Libraries**: `cafean.jar` and `job_stream.jar` (typically located in the SNAP installation `lib/` directory).
 
 ### B. Build Commands
 To compile and package the plugin:

@@ -6,10 +6,22 @@ import argparse
 import yaml
 from pathlib import Path
 
-# Add SNAP python path
-SNAP_PYTHON_PATH = "/Users/cgg-mac/run-snap500/python"
-if SNAP_PYTHON_PATH not in sys.path:
-    sys.path.insert(0, SNAP_PYTHON_PATH)
+# Add SNAP python path dynamically (relative to script location or from CAFEAN_HOME environment)
+snap_python_path = str(Path(__file__).resolve().parent.parent)
+if snap_python_path not in sys.path:
+    sys.path.insert(0, snap_python_path)
+
+try:
+    import snap
+except ImportError:
+    cafean_home = os.getenv("CAFEAN_HOME")
+    if cafean_home:
+        if cafean_home.startswith("file:"):
+            import urllib.request
+            cafean_home = urllib.request.url2pathname(cafean_home[5:])
+        snap_python_path = os.path.join(cafean_home, "python")
+        if snap_python_path not in sys.path:
+            sys.path.insert(0, snap_python_path)
 
 # Global imports placeholder
 
