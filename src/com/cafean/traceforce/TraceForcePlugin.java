@@ -257,6 +257,10 @@ public class TraceForcePlugin extends MEFeaturePlugin {
                 // fallback
             }
         }
-        return new java.io.File("/Users/cgg-mac/run-snap500/python");
+        String envHome = System.getenv("CAFEAN_HOME");
+        if (envHome != null && !envHome.trim().isEmpty()) {
+            return new java.io.File(envHome, "python");
+        }
+        return new java.io.File("python");
     }
 }

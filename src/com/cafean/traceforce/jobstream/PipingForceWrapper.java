@@ -105,7 +105,11 @@ public class PipingForceWrapper extends WrapperModule {
                 // fallback
             }
         }
-        return new File("/Users/cgg-mac/run-snap500/python");
+        String envHome = System.getenv("CAFEAN_HOME");
+        if (envHome != null && !envHome.trim().isEmpty()) {
+            return new File(envHome, "python");
+        }
+        return new File("python");
     }
 
     @Override

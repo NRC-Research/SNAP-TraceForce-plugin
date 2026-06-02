@@ -13,21 +13,21 @@ public class PipingForceAppGenerator extends ApplicationGenerator {
 
     @Override
     public String getName() {
-        return "PipingForce";
+        return "pipingForce";
     }
 
     @Override
     public void generate() {
-        ApplicationDefinition application = findApplication("PipingForce");
+        ApplicationDefinition application = findApplication("pipingForce");
         if (application == null) {
-            debug("Creating a new application definition for PipingForce.");
-            application = createApplication("PipingForce", "PipingForce");
+            debug("Creating a new application definition for pipingForce.");
+            application = createApplication("pipingForce", "PipingForce");
             application.setDescription("Estimates fluid-induced dynamic forces on piping segments using TRACE XTV output.");
             setBuiltinLocations(application, "PipingForce");
             addApplication(application);
         } else {
             if (setBuiltinLocations(application, "PipingForce")) {
-                debug("Updating existing application definition for PipingForce.");
+                debug("Updating existing application definition for pipingForce.");
             }
         }
     }

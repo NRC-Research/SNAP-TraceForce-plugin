@@ -20,6 +20,6 @@ public class TraceForceDescList extends JSStepDescriptionList {
 
     @Override
     public String[] getAllowedPlugins() {
-        return new String[0];
+        return new String[] { "TRACE" };
     }
 }
