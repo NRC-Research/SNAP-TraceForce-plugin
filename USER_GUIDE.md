@@ -71,7 +71,7 @@ A complete configuration consists of global `settings` and a list of `segments`.
 #### 1. Global Settings (`settings`)
 * **`ambient_pressure_pa`** *(Optional, float, default: `101325.0`)*: The ambient pressure of the environment in Pascals. Used in boundary term pressure calculations.
 * **`units`** *(Optional, string, default: `"METRIC"`)*: The calculation and output units. Must be either `"METRIC"` (forces in Newtons) or `"BRITISH"` (forces in lbf).
-* **`output_format`** *(Optional, string, default: `"TH"`)*: Output time-history format. Must be `"TH"` (AptPlot Time-History format) or `"FRC"` (raw text format).
+* **`output_format`** *(Optional, string, default: `"TH"`)*: Output time-history format. Must be `"TH"` (industry-standard PIPESTRESS Time-History format, ASCII columns) or `"FRC"` (industry-standard CAESAR II Force format, CSV format).
 
 #### 2. Segment Definition (`segments`)
 Each item in the `segments` list defines a straight piping run for which forces will be summed:
@@ -121,5 +121,5 @@ segments:
 
 Once the execution completes, you can review the outputs using the **Job Status Viewer**:
 
-* **`forces.th`**: The calculated time-history output file containing transient forces ($X, Y, Z$ force vectors and magnitude) for each segment. You can double-click this file in the Job Status Viewer to open and plot it in **AptPlot**.
+* **`forces.th`**: The calculated time-history output file in industry-standard PIPESTRESS `.th` format. You can double-click this file in the Job Status Viewer to open and plot it in **AptPlot**, or use it directly as input for piping stress analysis in PIPESTRESS.
 * **`trace_force.screen`**: The console execution log containing the stdout/stderr output from the Python calculation engine. Check this file if the step fails or reports warnings.
