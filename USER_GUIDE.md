@@ -55,7 +55,7 @@ To run the calculation post-processor automatically after TRACE finishes:
 ### Step 3: Export and Run the Job
 1. Save the Job Stream.
 2. Right-click the Job Stream and choose **Export / Submit**.
-3. Run the Job Stream on your Calculation Server (either your Local machine or a remote SLURM platform like `RESGC_SMALL-SLURM`).
+3. Run the Job Stream on your Calculation Server (either your Local machine or a remote SLURM platform configured in SNAP).
 4. The Calculation Server will execute the TRACE simulation first. Once TRACE completes successfully, the Piping Force step will execute automatically.
 
 ---
