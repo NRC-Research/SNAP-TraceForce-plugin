@@ -53,9 +53,16 @@ touch this plugin directly:
 
 ## 3. The sync, step by step
 
-> **Status 2026-08-22**: steps 1–3 DONE (commit 806e999) — files synced,
-> 48 vendored tests green, UPSTREAM_VERSION added. Steps 4–6
-> (generate_segments upgrade, repackage v1.0.1, release notes) remain.
+> **Status 2026-08-22**: steps 1–4 DONE. Steps 1–3 in commit 806e999
+> (files synced, 48 vendored tests green, UPSTREAM_VERSION added);
+> step 4 in commit 2e7c388 — generate_segments emits cell_length
+> (chunked by equal-dx runs, verified against VAL_004/VAL_005 models,
+> output loads in the synced validator), sanitizes/uniquifies names,
+> renormalizes snapped direction vectors, and survives headless
+> sessions. Follow-ups noted there: direction fidelity depends on
+> cell-level elev/angle annotation; junction-type detection relies on
+> junction/component numbering coincidence. Steps 5–6 (repackage
+> v1.0.1 via SNAP-Distribution, release notes) remain.
 
 1. **Replace** `python/trace_force/{config,force_engine,xtvreader}.py`
    with upstream `main`'s copies (the other four files are already
