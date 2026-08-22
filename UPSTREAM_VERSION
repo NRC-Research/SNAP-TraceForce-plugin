@@ -1,0 +1,9 @@
+upstream: https://github.com/NRC-Research/trace-pipe-force-tool
+commit: 97f48fb42f5213479d3ede4514afffdb361ec0dc
+synced: 2026-08-22
+scope: python/trace_force/{config,force_engine,xtvreader}.py (cli, output_writer,
+       xdrfile, __init__, trace_force.py launcher already identical),
+       python/tests/ (verbatim), python/test-validation/segments_VAL_*.yaml
+       (fixtures for tests/test_config.py). Plugin-local files kept:
+       python/trace_force/__main__.py, generate_segments.py.
+verify: cd python && python3 -m unittest discover -s tests

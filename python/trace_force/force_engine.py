@@ -51,8 +51,25 @@ class ForceEngine:
                 roln = self.extractor.get_cell_variable(comp_id, cell_idx, "roln")
                 rovn = self.extractor.get_cell_variable(comp_id, cell_idx, "rovn")
                 rom = self.extractor.get_cell_variable(comp_id, cell_idx, "rom")
-                vol = self.extractor.get_cell_variable(comp_id, cell_idx, "vol")
                 fa = self.extractor.get_cell_variable(comp_id, cell_idx, "fa")
+
+                # A non-positive or non-finite flow area zeroes this cell's shear and
+                # gravity terms (perimeter and volume both collapse) while the boundary
+                # terms keep the output plausible.  Checked once per cell rather than
+                # per time step, and named so the offending cell is identifiable.
+                for t_idx, cell_area in enumerate(fa):
+                    if not math.isfinite(cell_area) or cell_area <= 0.0:
+                        raise ValueError(
+                            f"Invalid flow area {cell_area!r} for component {comp_id}, cell "
+                            f"{cell_idx}, at t={self.times[t_idx]:g} s. The flow area must be "
+                            f"finite and greater than zero; a non-positive area would zero this "
+                            f"cell's shear and gravity contributions without changing the "
+                            f"boundary terms."
+                        )
+
+                # Validated as a positive finite number by SegmentConfig, and constant
+                # for the component, so resolve it once rather than per time step.
+                cell_length = comp["cell_length"]
 
                 # Edge variables (velocities at junctions)
                 # Cell k is bounded by edge k (inlet) and edge k+1 (outlet)
@@ -77,16 +94,8 @@ class ForceEngine:
 
                     # Area & Length calculations
                     area = fa[t_idx]
-                    
-                    # Try to get cell length from configuration
-                    length = comp.get("cell_length")
-                    if length is not None:
-                        length = float(length)
-                    else:
-                        # Fallback to XTV vol variable (may be invalid or zero in some runs)
-                        volume_xtv = vol[t_idx]
-                        length = volume_xtv / area if area > 0 else 0.0
-                    
+                    length = cell_length
+
                     # Compute volume from area and length
                     volume = area * length
 
@@ -162,6 +171,17 @@ class ForceEngine:
             # 1. Inlet boundary force F_1
             if in_type == "BOUNDED":
                 f_inlet = -(x_in - p_ambient) * a_in
+            elif in_type == "OPEN":
+                # An open end acts on the annular lip (A_cell - A_j): the part of
+                # the end plane not covered by the junction's opening.  A_j comes
+                # from the junction's configured 'area' and defaults to the cell
+                # area, so a plain open end contributes nothing.  Jet reaction
+                # (thrust) is not computed here.
+                a_j_in = segment.inlet_junction.get("area")
+                if a_j_in is None:
+                    f_inlet = 0.0
+                else:
+                    f_inlet = -(x_in - p_ambient) * (a_in - a_j_in)
             elif in_type == "CONTINUED":
                 # For Continued, assume no area change as a baseline
                 f_inlet = 0.0
@@ -172,10 +192,13 @@ class ForceEngine:
             if out_type == "BOUNDED":
                 f_outlet = (x_out - p_ambient) * a_out
             elif out_type == "OPEN":
-                # Open junction acts on (A_cell - A_j)
-                # For a pipe exit, A_j = A_cell generally, so this goes to zero.
-                # Jet reaction (thrust) is calculated separately if needed.
-                f_outlet = (x_out - p_ambient) * a_out
+                # Same annular-lip force as the OPEN inlet, opposite sign
+                # convention.
+                a_j_out = segment.outlet_junction.get("area")
+                if a_j_out is None:
+                    f_outlet = 0.0
+                else:
+                    f_outlet = (x_out - p_ambient) * (a_out - a_j_out)
             elif out_type == "CONTINUED":
                 f_outlet = 0.0
             else:
