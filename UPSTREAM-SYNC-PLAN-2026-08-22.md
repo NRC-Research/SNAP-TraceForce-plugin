@@ -53,6 +53,10 @@ touch this plugin directly:
 
 ## 3. The sync, step by step
 
+> **Status 2026-08-22**: steps 1–3 DONE (commit 806e999) — files synced,
+> 48 vendored tests green, UPSTREAM_VERSION added. Steps 4–6
+> (generate_segments upgrade, repackage v1.0.1, release notes) remain.
+
 1. **Replace** `python/trace_force/{config,force_engine,xtvreader}.py`
    with upstream `main`'s copies (the other four files are already
    identical). Keep the plugin-local additions: `__main__.py` (entry
