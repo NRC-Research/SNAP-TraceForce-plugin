@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import sys
 import os
+import re
 import math
 import argparse
 import yaml
@@ -88,6 +89,36 @@ def get_junction_type(model, component_number):
             
     return "CONTINUED"
 
+def sanitize_segment_name(name):
+    """Restrict a name to the character set trace_force accepts for segment
+    names ([A-Za-z0-9_][A-Za-z0-9_-]*). Segment names become output column
+    headings, so characters like spaces or commas would change the column
+    layout of the .th/.frc files; the config loader rejects them."""
+    cleaned = re.sub(r'[^A-Za-z0-9_-]', '_', name.strip()) or "Pipe"
+    if cleaned[0] == '-':
+        cleaned = '_' + cleaned
+    return cleaned
+
+
+def chunk_by_cell_length(cell_indices, cell_lengths):
+    """Split a run of cells into consecutive chunks of (near-)equal dx.
+
+    trace_force requires cell_length per component entry, so a segment whose
+    cells vary in dx is emitted as several component entries of the same pipe.
+    """
+    chunks = []
+    run_cells = [cell_indices[0]]
+    run_dx = cell_lengths[0]
+    for c, dx in zip(cell_indices[1:], cell_lengths[1:]):
+        if math.isclose(dx, run_dx, rel_tol=1e-6, abs_tol=0.0):
+            run_cells.append(c)
+        else:
+            chunks.append((run_cells, run_dx))
+            run_cells, run_dx = [c], dx
+    chunks.append((run_cells, run_dx))
+    return chunks
+
+
 def calculate_pipe_segments(model, pipe_comp):
     """Calculate 3D unit vectors and group cells into straight segments."""
     # pipe_comp is a Python Pipe wrapper
@@ -138,7 +169,7 @@ def calculate_pipe_segments(model, pipe_comp):
         else:
             u_vec = [1.0, 0.0, 0.0]
             
-        cell_vectors.append((idx + 1, u_vec))
+        cell_vectors.append((idx + 1, u_vec, L))
         
     # Group cells into segments of similar directions
     segments = []
@@ -147,25 +178,30 @@ def calculate_pipe_segments(model, pipe_comp):
         
     current_segment_cells = [cell_vectors[0][0]]
     current_vector = cell_vectors[0][1]
+    current_lengths = [cell_vectors[0][2]]
     
     for idx in range(1, len(cell_vectors)):
-        cell_idx, u_vec = cell_vectors[idx]
+        cell_idx, u_vec, cell_len = cell_vectors[idx]
         # Compute dot product to see if directions align
         dot_product = sum(a * b for a, b in zip(current_vector, u_vec))
         if dot_product > 0.999: # 0.999 tolerance (aligned within ~2.5 degrees)
             current_segment_cells.append(cell_idx)
+            current_lengths.append(cell_len)
         else:
             # Save current segment
             segments.append({
                 "cells": current_segment_cells,
-                "vector": current_vector
+                "vector": current_vector,
+                "lengths": current_lengths
             })
             current_segment_cells = [cell_idx]
             current_vector = u_vec
+            current_lengths = [cell_len]
             
     segments.append({
         "cells": current_segment_cells,
-        "vector": current_vector
+        "vector": current_vector,
+        "lengths": current_lengths
     })
     
     # Parse boundary connections
@@ -175,13 +211,16 @@ def calculate_pipe_segments(model, pipe_comp):
     outlet_type = get_junction_type(model, jun2_cc)
     
     yaml_segments = []
+    base_name = sanitize_segment_name(pipe_name)
     for s_idx, seg in enumerate(segments):
         seg_cells = seg["cells"]
         vec = seg["vector"]
         
-        # Format direction vector
-        dir_vector = [round(x, 6) for x in vec]
-        # Clean clean-ish values to exact floats
+        # Snap near-axis components to exact values, then RENORMALIZE before
+        # rounding: trace_force enforces |norm - 1| <= 1e-6, and snapping a
+        # 0.99999-ish component to 1.0 while a small transverse component
+        # survives would otherwise push the norm past that tolerance.
+        dir_vector = list(vec)
         for i in range(3):
             if abs(dir_vector[i]) < 1e-5:
                 dir_vector[i] = 0.0
@@ -189,6 +228,11 @@ def calculate_pipe_segments(model, pipe_comp):
                 dir_vector[i] = 1.0
             elif abs(dir_vector[i] + 1.0) < 1e-5:
                 dir_vector[i] = -1.0
+        mag = math.sqrt(sum(x * x for x in dir_vector))
+        if mag < 1e-9:
+            dir_vector = [1.0, 0.0, 0.0]
+            mag = 1.0
+        dir_vector = [round(x / mag, 9) for x in dir_vector]
                 
         # Inlet/outlet mapping
         seg_inlet = {"type": "CONTINUED"}
@@ -203,17 +247,25 @@ def calculate_pipe_segments(model, pipe_comp):
             if outlet_type == "BOUNDED" and jun2_cc > 0:
                 seg_outlet["id"] = jun2_cc
                 
-        seg_name = f"{pipe_name}_Seg{s_idx + 1}"
+        # Pipe number in the name keeps names unique across pipes that share
+        # a component name (trace_force rejects duplicate segment names).
+        seg_name = f"{base_name}_{pipe_num}_Seg{s_idx + 1}"
+        # One component entry per run of equal cell length: cell_length is
+        # required by trace_force and cannot be derived from the XTV (the vol
+        # channel is time-independent), but the live model carries per-cell dx.
+        components = [
+            {
+                "id": pipe_num,
+                "type": "pipe",
+                "cells": run_cells,
+                "cell_length": round(float(run_dx), 9)
+            }
+            for run_cells, run_dx in chunk_by_cell_length(seg_cells, seg["lengths"])
+        ]
         yaml_segments.append({
             "name": seg_name,
             "direction_vector": dir_vector,
-            "components": [
-                {
-                    "id": pipe_num,
-                    "type": "pipe",
-                    "cells": seg_cells
-                }
-            ],
+            "components": components,
             "inlet_junction": seg_inlet,
             "outlet_junction": seg_outlet
         })
@@ -270,16 +322,21 @@ def main():
                 print(f"Error: Pipe component {args.component} not found in model.")
                 sys.exit(1)
         else:
-            # If we're remote, we can try to get selection
+            # If we're remote, we can try to get selection. In a headless
+            # session there is no navigator and the probe throws
+            # java.awt.HeadlessException - fall through to processing all pipes.
             print("No component number specified. Looking for active selection...")
-            nav = model.getNavigatorComponent()
-            if nav:
-                selection = nav.getComponentSelection()
-                if selection:
-                    comps = selection.getTargetComponents()
-                    for c in comps:
-                        if 'cfnplugin.trace.components.PipeComponent' in c.getClass().getName():
-                            target_pipes_java.append(c)
+            try:
+                nav = model.getNavigatorComponent()
+                if nav:
+                    selection = nav.getComponentSelection()
+                    if selection:
+                        comps = selection.getTargetComponents()
+                        for c in comps:
+                            if 'cfnplugin.trace.components.PipeComponent' in c.getClass().getName():
+                                target_pipes_java.append(c)
+            except Exception:
+                print("No UI selection available (headless session).")
                             
             if not target_pipes_java:
                 print("No selected Pipe components found. Processing ALL pipes in the model...")
