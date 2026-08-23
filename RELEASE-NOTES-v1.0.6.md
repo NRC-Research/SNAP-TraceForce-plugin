@@ -1,4 +1,8 @@
-# TRACE Piping Force Plugin v1.0.1 — Release Notes (draft)
+# TRACE Piping Force Plugin v1.0.6 — Release Notes
+
+**Since v1.0.5**: this release changes only the bundled Python — the
+calculation engine and the segment generator. The plugin jar and the
+`bin/` launcher scripts are byte-identical to v1.0.5.
 
 This release updates the bundled `trace_force` calculation engine to the
 current upstream
@@ -13,7 +17,7 @@ The previous engine could produce **plausible-looking but wrong force
 histories with exit status 0** for a range of input problems. Those paths
 are now closed: each one either computes correctly or is rejected with a
 message that explains the problem and the fix. If a configuration that
-"worked" under v1.0.0 is now rejected, the rejection is the feature — in
+"worked" under earlier releases is now rejected, the rejection is the feature — in
 most of these cases the old result was quietly incorrect.
 
 ### Engine fixes (upstream PRs #2–#13)
@@ -56,7 +60,7 @@ review the inlet/outlet junction types.
 
 ## Migrating existing configurations
 
-Configurations written for v1.0.0 may now be rejected at load. The three
+Configurations written for earlier releases may now be rejected at load. The three
 common cases:
 
 1. **`cell_length` missing** — add it to each component entry (metres,
