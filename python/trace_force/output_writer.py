@@ -28,7 +28,8 @@ class OutputWriter:
             
             # Column headers
             headers = ["Time(s)"] + segment_names
-            f.write(" ".join(f"{h:>20}" for h in headers) + "\n")
+            header_row = " ".join(f"{h:>20}" for h in headers)
+            f.write("#" + header_row[1:] + "\n")
             
             # Data rows
             for t_idx, t in enumerate(self.times):
