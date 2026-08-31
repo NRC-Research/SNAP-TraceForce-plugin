@@ -22,9 +22,24 @@ public class TraceForcePlugin extends MEFeaturePlugin {
         return "TRACE Dynamic Piping Force integration for the SNAP Job Stream system.";
     }
 
+    /**
+     * Never associated, because this plug-in keeps nothing in a model:
+     * {@link #load} and {@link #save} are empty, and its state lives in job
+     * streams. Answering true made every save write an empty Plugin section
+     * for this plug-in into the MED file, and CAFEAN's MED loader dispatches
+     * only the FIRST Plugin section it meets (MEDUtil.loadModel stops
+     * scanning at one; componentReadComplete loads only what was recorded).
+     * An empty section ahead of one with real data blocks that data from
+     * ever loading - and a section that fails to load is dropped by the next
+     * save, because its plug-in then reports itself unassociated. That is
+     * exactly how the GRAVEPlot step plug-in's identical isAssociated
+     * silently deleted model notes: its section registered ahead of MDOCS.
+     * This plug-in's section landed after MDOCS only by alphabetical luck.
+     * A plug-in with nothing to persist must not claim the model.
+     */
     @Override
     public boolean isAssociated(AbstractModel model) {
-        return true;
+        return false;
     }
 
     @Override
