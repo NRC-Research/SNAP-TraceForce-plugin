@@ -2921,7 +2921,7 @@ def getArguments():
     """ Sets up the command line argument parser and returns the parse_args
     object """
 
-    usage=textwrap.dedent("""
+    usage=textwrap.dedent(r"""
     **DESCRIPTION**
       The xtvreader.py script is both a Python library that you may include
       in your own python-based plotting tools, and a stand-alone script that

@@ -176,3 +176,22 @@ class HeaderLivenessCase(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SyntaxWarningCase(unittest.TestCase):
+    """The module must compile without invalid-escape SyntaxWarnings."""
+
+    def test_no_invalid_escape_sequences(self):
+        import warnings
+
+        tests_dir = os.path.dirname(os.path.abspath(__file__))
+        pkg_dir = os.path.dirname(tests_dir)
+        for rel in ("trace_force/xtvreader.py",):
+            path = os.path.join(pkg_dir, rel)
+            with open(path, encoding="utf-8") as handle:
+                source = handle.read()
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always", SyntaxWarning)
+                compile(source, path, "exec")
+            messages = [str(w.message) for w in caught if issubclass(w.category, SyntaxWarning)]
+            self.assertEqual(messages, [], rel)
